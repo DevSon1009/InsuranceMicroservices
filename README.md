@@ -1,331 +1,170 @@
-# 🛡️ InsuranceMicroservices – Hệ thống quản lý bảo hiểm
+# 🛡️ InsuranceMicroservices
 
-## 1. Giới thiệu dự án
+Hệ thống quản lý bảo hiểm được xây dựng để thực hành kiến trúc microservices với **.NET 8** và **ASP.NET Core**. Dự án bao gồm các dịch vụ nghiệp vụ, API Gateway và giao diện Blazor WebAssembly.
 
-**InsuranceMicroservices** là dự án xây dựng hệ thống quản lý bảo hiểm theo kiến trúc Microservices, sử dụng C# và nền tảng .NET 8 / ASP.NET Core.
+## Mục lục
 
-Dự án hướng đến việc tìm hiểu và áp dụng kiến trúc Microservices, xây dựng RESTful API, quản lý dữ liệu, khám phá dịch vụ và giao tiếp giữa các thành phần trong hệ thống.
+- [Chức năng](#chức-năng)
+- [Kiến trúc và công nghệ](#kiến-trúc-và-công-nghệ)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Yêu cầu môi trường](#yêu-cầu-môi-trường)
+- [Bắt đầu](#bắt-đầu)
+- [Cấu hình dịch vụ](#cấu-hình-dịch-vụ)
+- [Chạy ứng dụng](#chạy-ứng-dụng)
+- [Kiểm thử](#kiểm-thử)
+- [Tác giả](#tác-giả)
 
-Các nghiệp vụ chính bao gồm:
+## Chức năng
 
-- Xác thực và quản lý người dùng.
-- Quản lý hợp đồng bảo hiểm.
-- Tìm kiếm thông tin hợp đồng.
-- Quản lý sản phẩm bảo hiểm.
-- Tính toán phí bảo hiểm.
-- Xử lý thanh toán.
-- Quản lý tài liệu.
-- Trò chuyện và Dashboard.
-
-## 2. Công nghệ sử dụng
-
-| Công nghệ | Mục đích |
+| Thành phần | Vai trò |
 |---|---|
-| C# | Ngôn ngữ lập trình |
-| .NET 8 | Nền tảng phát triển |
-| ASP.NET Core | Xây dựng Backend API |
-| Microservices | Kiến trúc hệ thống |
-| RESTful API | Giao tiếp giữa các dịch vụ |
-| API Gateway | Định tuyến yêu cầu |
-| MediatR | Xử lý nghiệp vụ Command/Query |
-| Eureka | Service Discovery |
-| PostgreSQL | Cơ sở dữ liệu |
-| Blazor WebAssembly | Giao diện người dùng |
-| Unit Test / Integration Test | Kiểm thử phần mềm |
-| Git / GitHub | Quản lý mã nguồn |
-
-## 3. Các thành phần chính
-
-| Thành phần | Chức năng |
-|---|---|
-| AgentPortalApiGateway | API Gateway |
 | AuthService | Xác thực người dùng |
 | PolicyService | Quản lý hợp đồng bảo hiểm |
 | PolicySearchService | Tìm kiếm hợp đồng |
-| PricingService | Tính toán phí bảo hiểm |
 | ProductService | Quản lý sản phẩm bảo hiểm |
+| PricingService | Tính phí bảo hiểm |
 | PaymentService | Xử lý thanh toán |
 | DocumentsService | Quản lý tài liệu |
-| ChatService | Chức năng trò chuyện |
-| DashboardService | Cung cấp dữ liệu Dashboard |
-| BlazorWasmClient | Giao diện Blazor |
+| ChatService | Trò chuyện qua SignalR |
+| DashboardService | Cung cấp dữ liệu cho dashboard |
+| AgentPortalApiGateway | Định tuyến yêu cầu đến các dịch vụ |
+| BlazorWasmClient | Giao diện người dùng |
 | Eureka Server | Đăng ký và khám phá dịch vụ |
 
-## 4. Cấu trúc dự án
+Đây là dự án thực hành; mức độ hoàn thiện và nguồn dữ liệu có thể khác nhau giữa các dịch vụ. Ví dụ, DashboardService sử dụng dữ liệu mẫu trong bộ nhớ. Xem [NOTES.md](NOTES.md) để biết thêm các ghi chú triển khai.
+
+## Kiến trúc và công nghệ
+
+- **Backend:** C#, .NET 8, ASP.NET Core và REST API.
+- **Giao diện:** Blazor WebAssembly, Blazorise và SignalR.
+- **Giao tiếp và xử lý:** Ocelot API Gateway, Eureka, MediatR, RabbitMQ.
+- **Dữ liệu:** PostgreSQL, SQL Server hoặc cơ sở dữ liệu trong bộ nhớ tùy dịch vụ; Elasticsearch cho tìm kiếm hợp đồng.
+- **Kiểm thử:** xUnit, ASP.NET Core testing và Testcontainers.
+
+Không phải mọi dịch vụ đều sử dụng toàn bộ các công nghệ trên. Cấu hình và phụ thuộc thực tế được xác định riêng trong từng project.
+
+## Cấu trúc dự án
 
 ```text
 InsuranceMicroservices/
-│
-├── AgentPortalApiGateway/
-│
-├── AuthService/
-├── AuthService.Api/
-├── AuthService.Test/
-│
-├── PolicyService/
-├── PolicyService.Api/
-├── PolicyService.Test/
-│
-├── PolicySearchService/
-├── PolicySearchService.Api/
-├── PolicySearchService.Test/
-│
-├── PricingService/
-├── PricingService.Api/
-├── PricingService.Test/
-├── PricingService.IntegrationTest/
-│
-├── ProductService/
-├── ProductService.Api/
-├── ProductService.Test/
-│
-├── PaymentService/
-├── PaymentService.Api/
-├── PaymentService.Test/
-│
-├── DocumentsService/
-├── DocumentsService.Api/
-├── DocumentsService.Test/
-│
-├── ChatService/
-├── ChatService.Api/
-├── ChatService.Test/
-│
-├── DashboardService/
-├── DashboardService.Api/
-├── DashboardService.Test/
-│
-├── BlazorWasmClient/
+├── AgentPortalApiGateway/      # API Gateway
+├── AuthService*/               # Xác thực
+├── PolicyService*/             # Hợp đồng
+├── PolicySearchService*/       # Tìm kiếm hợp đồng
+├── PricingService*/            # Tính phí và kiểm thử tích hợp
+├── ProductService*/            # Sản phẩm
+├── PaymentService*/            # Thanh toán
+├── DocumentsService*/          # Tài liệu
+├── ChatService*/               # Trò chuyện
+├── DashboardService*/          # Dashboard
+├── BlazorWasmClient/           # Giao diện Blazor WebAssembly
 ├── Web/
-├── eureka-server/
-├── postgres/
+├── eureka-server/              # Eureka Server
+├── postgres/                   # Tài nguyên khởi tạo PostgreSQL
 ├── scripts/
-│
 ├── InsuranceMicroservices.sln
 ├── NOTES.md
 └── README.md
 ```
 
-## 5. Yêu cầu môi trường
+Các nhóm dịch vụ thường có project dịch vụ, project `*.Api` chứa các kiểu dùng chung và project `*.Test`. Project dịch vụ, không phải project `*.Api`, là project được dùng để chạy backend.
 
-Cần cài đặt các công cụ:
+## Yêu cầu môi trường
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Visual Studio 2022](https://visualstudio.microsoft.com/)
-- [Git](https://git-scm.com/downloads)
-- [PostgreSQL](https://www.postgresql.org/download/)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) và [Git](https://git-scm.com/downloads).
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) hoặc trình soạn thảo hỗ trợ .NET.
+- PostgreSQL, SQL Server, RabbitMQ, Elasticsearch và Eureka tùy theo dịch vụ hoặc luồng nghiệp vụ cần chạy.
+- Docker đang chạy để thực thi integration test của PricingService với Testcontainers.
+- Java và Gradle Wrapper trong `eureka-server` nếu chạy Eureka Server từ mã nguồn.
 
-Kiểm tra phiên bản .NET:
+Kiểm tra .NET SDK:
 
-```cmd
+```powershell
 dotnet --version
 dotnet --list-sdks
 ```
 
-## 6. Tải mã nguồn dự án
+## Bắt đầu
 
-Mở CMD hoặc PowerShell:
+Ví dụ sử dụng PowerShell:
 
-```cmd
+```powershell
 git clone https://github.com/DevSon1009/InsuranceMicroservices.git
-```
-
-Di chuyển vào thư mục dự án:
-
-```cmd
-cd /d D:\InsuranceMicroservices
-```
-
-Khôi phục các thư viện:
-
-```cmd
+cd InsuranceMicroservices
 dotnet restore InsuranceMicroservices.sln
-```
-
-Mở solution bằng Visual Studio:
-
-```cmd
-start InsuranceMicroservices.sln
-```
-
-## 7. Cấu hình cơ sở dữ liệu
-
-### Bước 1: Cài đặt PostgreSQL
-
-Cài đặt PostgreSQL và khởi động dịch vụ cơ sở dữ liệu.
-
-### Bước 2: Kiểm tra database
-
-Truy cập thư mục:
-
-```text
-postgres/
-```
-
-Kiểm tra các file SQL và tài nguyên khởi tạo cơ sở dữ liệu.
-
-### Bước 3: Cấu hình Connection String
-
-Mở file `appsettings.json` hoặc `appsettings.Development.json` của từng dịch vụ.
-
-Ví dụ:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=InsuranceDB;Username=postgres;Password=YOUR_PASSWORD"
-  }
-}
-```
-
-Lưu ý: Đây là cấu hình minh họa. Cần sử dụng đúng tên Connection String và Database theo từng dịch vụ thực tế.
-
-Không công khai mật khẩu hoặc thông tin đăng nhập trên GitHub.
-
-## 8. Build và chạy dự án
-
-### 8.1. Build toàn bộ Solution
-
-Di chuyển đến thư mục dự án:
-
-```cmd
-cd /d D:\InsuranceMicroservices
-```
-
-Khôi phục package:
-
-```cmd
-dotnet restore InsuranceMicroservices.sln
-```
-
-Build toàn bộ Solution:
-
-```cmd
 dotnet build InsuranceMicroservices.sln
 ```
 
-Nếu xuất hiện `Build succeeded` nghĩa là quá trình biên dịch thành công.
+Bạn cũng có thể mở `InsuranceMicroservices.sln` bằng Visual Studio. `dotnet build` chỉ biên dịch; lệnh này không chạy kiểm thử.
 
-### 8.2. Build từng module Test
+## Cấu hình dịch vụ
 
-Có thể build riêng từng project kiểm thử để kiểm tra lỗi biên dịch.
+1. Kiểm tra `appsettings.json`, `appsettings.Development.json` và `Properties/launchSettings.json` của từng dịch vụ trước khi chạy.
+2. Với PostgreSQL, tham khảo [postgres/createdatabases.sql](postgres/createdatabases.sql) để tạo các cơ sở dữ liệu phục vụ bài thực hành. Script tạo cả người dùng và mật khẩu mẫu, vì vậy hãy xem và điều chỉnh trước khi chạy; không sử dụng thông tin mẫu trong môi trường thực tế.
+3. Thiết lập connection string đúng theo dịch vụ:
+   - PolicyService: `ConnectionStrings:DefaultConnection` cho PostgreSQL.
+   - PaymentService: `ConnectionStrings:PgConnection` cho PostgreSQL.
+   - ProductService: `ConnectionStrings:Products` cho SQL Server khi không dùng cơ sở dữ liệu trong bộ nhớ.
+   - PolicySearchService: `ConnectionStrings:ElasticSearchConnection` cho Elasticsearch.
+4. Kiểm tra cấu hình RabbitMQ, Eureka, các dịch vụ liên quan và địa chỉ gateway theo luồng cần sử dụng. PricingService hiện dùng kho dữ liệu trong bộ nhớ.
 
-**PaymentService.Test:**
+Sử dụng biến môi trường hoặc .NET User Secrets cho thông tin nhạy cảm; không đưa mật khẩu, khóa hoặc thông tin đăng nhập thực tế vào Git.
 
-```cmd
-dotnet build PaymentService.Test\PaymentService.Test.csproj
-```
+## Chạy ứng dụng
 
-**ProductService.Test:**
+Khởi động các dịch vụ hạ tầng cần thiết và cấu hình các dịch vụ liên quan trước. Mở một terminal riêng cho mỗi project cần chạy. Ví dụ:
 
-```cmd
-dotnet build ProductService.Test\ProductService.Test.csproj
-```
+```powershell
+# PricingService
+dotnet run --project PricingService\PricingService.csproj
 
-Các lệnh trên chỉ biên dịch project kiểm thử, không thực thi các bài Unit Test.
-
-### 8.3. Chạy Backend
-
-Ví dụ chạy PricingService:
-
-```cmd
-dotnet run --project PricingService.Api\PricingService.Api.csproj
-```
-
-Chạy API Gateway:
-
-```cmd
+# API Gateway
 dotnet run --project AgentPortalApiGateway\AgentPortalApiGateway.csproj
-```
 
-Các dịch vụ khác được khởi động tương tự theo cấu hình và file `.csproj` thực tế.
-
-### 8.4. Chạy giao diện người dùng
-
-Nếu sử dụng Blazor WebAssembly:
-
-```cmd
+# Giao diện
 dotnet run --project BlazorWasmClient\BlazorWasmClient.csproj
 ```
 
-Truy cập địa chỉ được hiển thị trong Terminal sau khi ứng dụng khởi động.
+Chạy các dịch vụ backend khác tương tự, ví dụ:
 
-Lưu ý: Cần cấu hình API Gateway và các dịch vụ phụ thuộc trước khi sử dụng giao diện.
-
-## 9. Kiểm thử dự án (Testing)
-
-Dự án sử dụng Unit Test và Integration Test để kiểm tra hoạt động của các thành phần.
-
-### 9.1. Chạy Unit Test PaymentService
-
-```cmd
-dotnet test PaymentService.Test\PaymentService.Test.csproj
+```powershell
+dotnet run --project PolicyService\PolicyService.csproj
 ```
 
-### 9.2. Chạy Unit Test ProductService
+Theo các launch profile mặc định, PricingService có Swagger tại `http://localhost:5040/swagger`, gateway tại `http://localhost:8099` và giao diện tại `http://localhost:5081`. Địa chỉ có thể thay đổi theo profile hoặc cấu hình môi trường. Việc chạy giao diện và gateway không tự khởi động các dịch vụ phía sau.
 
-```cmd
+## Kiểm thử
+
+Chạy một project kiểm thử:
+
+```powershell
+dotnet test PaymentService.Test\PaymentService.Test.csproj
 dotnet test ProductService.Test\ProductService.Test.csproj
 ```
 
-### 9.3. Chạy Integration Test PricingService
+Chạy integration test của PricingService:
 
-```cmd
+```powershell
 dotnet test PricingService.IntegrationTest\PricingService.IntegrationTest.csproj
 ```
 
-### 9.4. Chạy toàn bộ Test trong Solution
+Integration test này khởi tạo PostgreSQL bằng Testcontainers và cần Docker đang chạy. Các bài kiểm thử khác có thể cần thêm dịch vụ hoặc cấu hình riêng.
 
-```cmd
+Chạy các project kiểm thử trong solution:
+
+```powershell
 dotnet test InsuranceMicroservices.sln
 ```
 
-### 9.5. Phân biệt Build và Test
+Kiểm tra kết quả `Passed`, `Failed` và `Skipped` trong terminal. Nếu kiểm thử thất bại, xem thông báo lỗi cùng cấu hình các dịch vụ phụ thuộc.
 
-| Lệnh | Chức năng |
-|---|---|
-| `dotnet restore` | Khôi phục các thư viện |
-| `dotnet build` | Biên dịch mã nguồn |
-| `dotnet test` | Thực thi các bài kiểm thử |
-| `dotnet run` | Khởi chạy ứng dụng |
-
-### 9.6. Kết quả kiểm thử
-
-Khi chạy kiểm thử, cần chú ý các thông báo:
-
-- `Passed`: Bài kiểm thử thành công.
-- `Failed`: Bài kiểm thử thất bại.
-- `Skipped`: Bài kiểm thử bị bỏ qua.
-- `Build succeeded`: Biên dịch thành công.
-- `Build FAILED`: Có lỗi trong quá trình biên dịch.
-
-Đối với Integration Test, cần kiểm tra thêm các dịch vụ phụ thuộc và cơ sở dữ liệu theo cấu hình kiểm thử.
-
-## 10. Mục tiêu và kiến thức đạt được
-
-Thông qua dự án, người phát triển có cơ hội thực hành:
-
-- Xây dựng Backend bằng C# và ASP.NET Core.
-- Thiết kế hệ thống theo kiến trúc Microservices.
-- Xây dựng RESTful API.
-- Tìm hiểu API Gateway.
-- Triển khai Service Discovery với Eureka.
-- Làm việc với PostgreSQL.
-- Áp dụng MediatR trong xử lý nghiệp vụ.
-- Thực hiện Unit Test và Integration Test.
-- Quản lý mã nguồn bằng Git và GitHub.
-
-## 11. Tác giả
+## Tác giả
 
 **Nguyễn Hoàng Sơn**
 
-- GitHub cá nhân: https://github.com/DevSon1009
-- Repository: https://github.com/DevSon1009/InsuranceMicroservices
-
-Tham quan GitHub cá nhân để tìm hiểu thêm về các dự án và quá trình học tập, phát triển phần mềm.
+- GitHub: [DevSon1009](https://github.com/DevSon1009)
+- Repository: [InsuranceMicroservices](https://github.com/DevSon1009/InsuranceMicroservices)
 
 ---
 
-⭐ Nếu thấy dự án hữu ích, hãy Star repository để ủng hộ.
-
-**InsuranceMicroservices – Hệ thống quản lý bảo hiểm theo kiến trúc Microservices với .NET 8.**
+⭐ Nếu dự án hữu ích, hãy dành một Star để ủng hộ.
